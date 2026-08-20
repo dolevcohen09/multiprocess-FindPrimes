@@ -1,10 +1,13 @@
 #include <stdio.h>
 #include <windows.h>
 
+#define MAX_LIMIT  1000000
+#define CHUNK_SIZE 10000
 
 
 struct SharedData {
     INT index;
+    INT startingPoint;
     INT arrPrime[800000];
 };
 
@@ -39,7 +42,6 @@ boolean isPrime(int num)
 }
 
 
-
 int main(int argc, char *argv[])
 {   
 
@@ -48,31 +50,6 @@ int main(int argc, char *argv[])
     }
 
     INT processNum = atoi(argv[1]);
-    
-    INT startNum;
-    INT endNum;
-
-    if(processNum == 0)
-    {
-        startNum = 1;
-        endNum = 250000;
-    }
-    else if (processNum == 1)
-    {
-        startNum = 250001;
-        endNum = 500000;
-    }
-    else if(processNum == 2)
-    {
-        startNum = 500001;
-        endNum = 750000;
-    }
-    else if(processNum == 3)
-    {
-        startNum = 750001;
-        endNum = 1000000;
-    }
-
 
     HANDLE hMapMem = OpenFileMappingA(
         FILE_MAP_ALL_ACCESS,
@@ -89,7 +66,6 @@ int main(int argc, char *argv[])
 
     INT sizeOfDataByte = sizeof(struct SharedData);
 
-
     struct SharedData* pBuf = (struct SharedData*)MapViewOfFile(
         hMapMem,
         FILE_MAP_ALL_ACCESS,
@@ -103,21 +79,41 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    
+
     HANDLE hMutex = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "primeMutex");
 
-
-
-    for(INT n = startNum; n <= endNum; n++)
+    while(TRUE) 
     {
-        if(isPrime(n))
-        {
-            WaitForSingleObject(hMutex, INFINITE);
+        INT startNum = 0;
+        INT endNum = 0;
 
-            pBuf -> arrPrime[pBuf -> index] = n;
-            pBuf -> index++;
+        WaitForSingleObject(hMutex, INFINITE);
 
+        if (pBuf->startingPoint > MAX_LIMIT) {
             ReleaseMutex(hMutex);
+            break;
+        }
+
+        startNum = pBuf->startingPoint;
+        endNum = startNum + CHUNK_SIZE - 1;
+        if (endNum > MAX_LIMIT) {
+            endNum = MAX_LIMIT;
+        }
+
+        pBuf->startingPoint = endNum + 1; 
+        ReleaseMutex(hMutex);
+
+        for(INT n = startNum; n <= endNum; n++)
+        {
+            if(isPrime(n))
+            {
+                WaitForSingleObject(hMutex, INFINITE);
+
+                pBuf -> arrPrime[pBuf -> index] = n;
+                pBuf -> index++;
+
+                ReleaseMutex(hMutex);
+            }
         }
     }
 

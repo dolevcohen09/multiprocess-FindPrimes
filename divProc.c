@@ -7,6 +7,7 @@
 
 struct SharedData {
     INT index;
+    INT startingPoint;
     INT arrPrime[800000];
 };
 
@@ -15,7 +16,6 @@ int main()
 {
 
     INT sizeOfDataByte = sizeof(struct SharedData);
-
 
     HANDLE hMapMem = CreateFileMappingA(
         INVALID_HANDLE_VALUE,
@@ -33,7 +33,6 @@ int main()
     }
 
 
-
     struct SharedData* pBuf = (struct SharedData*)MapViewOfFile(
         hMapMem,
         FILE_MAP_ALL_ACCESS,
@@ -48,7 +47,7 @@ int main()
     }
 
     pBuf -> index = 0;
-
+    pBuf->startingPoint = 1;
 
 
     HANDLE hMutex = CreateMutexA(NULL, FALSE, "primeMutex");
