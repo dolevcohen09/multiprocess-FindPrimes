@@ -9,7 +9,7 @@ The application distributes the task of finding prime numbers across multiple ch
 - **Process Management:** The parent process spawns 4 worker child processes using `CreateProcessA`.
 - **Shared Memory:** Data sharing is achieved via Memory-Mapped Files (`CreateFileMappingA`, `MapViewOfFile`).
 - **Synchronization:** Thread-safe access to the shared memory array is enforced using a named Mutex (`CreateMutexA`, `WaitForSingleObject`, `ReleaseMutex`).
-- **Workload Distribution:** Range of 1 to 1,000,000 is partitioned equally across the 4 processes.
+- **Workload Distribution:** Range of 1 to 1,000,000 is partitioned across the 4 processes.
 
 ## File Structure
 
